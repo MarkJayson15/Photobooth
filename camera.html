@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Photo Booth – Camera</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: #000;
+  display: flex;
+  color: #fff;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.app {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.camera-area {
+  flex: 3;
+  position: relative;
+  background: #111;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.countdown {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 120px;
+  font-weight: 900;
+  color: #ff4444;
+}
+
+.start-btn {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 32px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  background: #ff4444;
+  color: #fff;
+  cursor: pointer;
+}
+
+.side-panel {
+  flex: 1;
+  background: #0b0b0b;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.thumb {
+  background: #222;
+  aspect-ratio: 3 / 4;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.choose {
+  margin-top: auto;
+  font-size: 24px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+canvas {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="camera-area">
+    <video id="video" autoplay playsinline></video>
+    <div id="countdown" class="countdown"></div>
+    <button id="startBtn" class="start-btn">Start Photobooth</button>
+  </div>
+
+  <div class="side-panel">
+    <div class="thumbs">
+      <div class="thumb"><img id="t1"></div>
+      <div class="thumb"><img id="t2"></div>
+      <div class="thumb"><img id="t3"></div>
+      <div class="thumb"><img id="t4"></div>
+    </div>
+  
+  </div>
+
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+// =====================
+// ELEMENTS
+// =====================
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const countdownEl = document.getElementById("countdown");
+const startBtn = document.getElementById("startBtn");
+
+const thumbs = [
+  document.getElementById("t1"),
+  document.getElementById("t2"),
+  document.getElementById("t3"),
+  document.getElementById("t4")
+];
+
+// =====================
+// CONFIG
+// =====================
+const TOTAL_SHOTS = 4;
+const COUNTDOWN = 3;
+
+let photos = [];
+let shotIndex = 0;
+
+// CLEAR OLD SESSION
+localStorage.removeItem("photobooth_photos");
+
+// =====================
+// CAMERA INIT
+// =====================
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then(stream => video.srcObject = stream)
+  .catch(() => alert("Camera access denied"));
+
+// =====================
+// START
+// =====================
+startBtn.onclick = () => {
+  startBtn.style.display = "none";
+  startCountdown();
+};
+
+function startCountdown() {
+  let time = COUNTDOWN;
+  countdownEl.textContent = time;
+
+  const timer = setInterval(() => {
+    time--;
+    if (time > 0) {
+      countdownEl.textContent = time;
+    } else {
+      clearInterval(timer);
+      countdownEl.textContent = "";
+      capturePhoto();
+    }
+  }, 1000);
+}
+
+// =====================
+// CAPTURE PHOTO
+// =====================
+function capturePhoto() {
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  ctx.drawImage(video, 0, 0);
+
+  const imgData = canvas.toDataURL("image/png");
+  photos.push(imgData);
+
+  thumbs[shotIndex].src = imgData;
+  shotIndex++;
+
+  if (shotIndex < TOTAL_SHOTS) {
+    setTimeout(startCountdown, 800);
+  } else {
+    saveToLocalStorage();
+    goToTemplatePage();
+  }
+}
+
+// =====================
+// SAVE TO LOCALSTORAGE
+// =====================
+function saveToLocalStorage() {
+  localStorage.setItem(
+    "photobooth_photos",
+    JSON.stringify(photos)
+  );
+}
+
+// =====================
+// NEXT PAGE
+// =====================
+function goToTemplatePage() {
+  setTimeout(() => {
+    window.location.href = "template.html";
+  }, 600);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Final Preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #111;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+.preview-wrap {
+  width: 100%;
+  max-width: 440px;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  background: #000;
+}
+
+.actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  padding: 12px 24px;
+  font-size: 15px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h3>Final Preview</h3>
+
+<div class="preview-wrap">
+  <canvas id="finalCanvas"></canvas>
+</div>
+
+<div class="actions">
+  
+  <button onclick="retake()">Retake</button>
+</div>
+
+<script>
+// ===============================
+// LOAD DATA
+// ===============================
+const photos = JSON.parse(localStorage.getItem("photobooth_photos"));
+const templateSrc = localStorage.getItem("selected_template");
+
+if (!photos || photos.length !== 4 || !templateSrc) {
+  alert("Missing data");
+  location.href = "camera.html";
+}
+
+// ===============================
+// CANVAS
+// ===============================
+const canvas = document.getElementById("finalCanvas");
+const ctx = canvas.getContext("2d");
+
+// ===============================
+// TEMPLATE
+// ===============================
+const templateImg = new Image();
+templateImg.src = templateSrc;
+
+// ===============================
+// SLOT LOGIC (SIMPLE)
+// ===============================
+function getSlots(w, h) {
+  const photoW = w * 0.78;
+  const photoH = h * 0.18;
+  const gap = h * 0.02;
+  const startX = (w - photoW) / 2;
+  const startY = h * 0.05;
+
+  return [0,1,2,3].map(i => ({
+    x: startX,
+    y: startY + i * (photoH + gap),
+    w: photoW,
+    h: photoH
+  }));
+}
+
+// ===============================
+// RENDER
+// ===============================
+templateImg.onload = () => {
+  canvas.width = templateImg.width;
+  canvas.height = templateImg.height;
+
+  ctx.drawImage(templateImg, 0, 0);
+
+  const slots = getSlots(canvas.width, canvas.height);
+
+  photos.forEach((src, i) => {
+    const img = new Image();
+    img.src = src;
+    img.onload = () => drawPhoto(img, slots[i]);
+  });
+};
+
+// ===============================
+// DRAW PHOTO
+// ===============================
+function drawPhoto(img, s) {
+  const ir = img.width / img.height;
+  const tr = s.w / s.h;
+
+  let sx, sy, sw, sh;
+  if (ir > tr) {
+    sh = img.height;
+    sw = sh * tr;
+    sx = (img.width - sw) / 2;
+    sy = 0;
+  } else {
+    sw = img.width;
+    sh = sw / tr;
+    sx = 0;
+    sy = (img.height - sh) / 2;
+  }
+
+  ctx.drawImage(img, sx, sy, sw, sh, s.x, s.y, s.w, s.h);
+}
+
+// ===============================
+// DOWNLOAD OR PRINT (THE IMPORTANT PART)
+// ===============================
+function handleDownload() {
+  try {
+    const url = canvas.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "photobooth.png";
+    a.click();
+  } catch (e) {
+    // ⛔ canvas tainted → PRINT INSTEAD
+    printCanvas();
+  }
+}
+
+// ===============================
+// PRINT FALLBACK
+// ===============================
+function printCanvas() {
+  const data = canvas.toDataURL("image/png");
+  const w = window.open("", "_blank");
+  w.document.write(`
+    <img src="${data}" style="width:100%">
+    <script>window.onload = () => window.print();<\/script>
+  `);
+}
+
+// ===============================
+// RETAKE
+// ===============================
+function retake() {
+  localStorage.clear();
+  location.href = "camera.html";
+}
+</script>
+
+</body>
+</html>

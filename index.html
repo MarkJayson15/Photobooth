@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Photo Booth</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: radial-gradient(circle at top, #222, #000);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .landing {
+      text-align: center;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 50px 40px;
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      width: 90%;
+      max-width: 420px;
+    }
+
+    .landing h1 {
+      font-size: 36px;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .landing p {
+      font-size: 14px;
+      opacity: 0.7;
+      margin-bottom: 40px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 18px;
+      margin: 12px 0;
+      font-size: 20px;
+      font-weight: 600;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-print {
+      background: linear-gradient(135deg, #ff4d4d, #ff0066);
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(255, 0, 102, 0.4);
+    }
+
+    .btn-video {
+      background: #333;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+
+    .footer {
+      margin-top: 25px;
+      font-size: 12px;
+      opacity: 0.4;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="landing">
+    <h1>📸 PHOTO BOOTH</h1>
+    <p>Tap to start your moment</p>
+
+    <button class="btn btn-print" onclick="goToCamera()">
+      Print
+    </button>
+
+    <button class="btn btn-video" disabled>
+      Video (Coming Soon)
+    </button>
+
+    <div class="footer">
+      Powered by M.L.S.K Corp.
+    </div>
+  </div>
+
+  <script>
+    function goToCamera() {
+      window.location.href = "camera.html";
+    }
+  </script>
+
+</body>
+</html>
